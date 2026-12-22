@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "931073703892",
+    "project_id": "toz-tel",
+    "storage_bucket": "toz-tel.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:931073703892:android:5b1bf6b204ce79a6086041",
+        "android_client_info": {
+          "package_name": "com.toztel.toztel_mobile"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCF1VGUgkVHgJMqShQhSjoyHqk4jM7jDe8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
