@@ -6,22 +6,30 @@ import 'package:ming_cute_icons/ming_cute_icons.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../notification/pages/notification_page.dart';
 
-class HeaderWidget extends ConsumerStatefulWidget {
+class HeaderWidget extends ConsumerWidget {
   const HeaderWidget({super.key});
 
   @override
-  ConsumerState<HeaderWidget> createState() => _HeaderWidgetState();
-}
+  Widget build(BuildContext context, WidgetRef ref) {
+    // Determine greeting based on current time
+    final hour = DateTime.now().hour;
+    String greeting;
+    if (hour >= 5 && hour < 11) {
+      greeting = 'Selamat Pagi';
+    } else if (hour >= 11 && hour < 15) {
+      greeting = 'Selamat Siang';
+    } else if (hour >= 15 && hour < 18) {
+      greeting = 'Selamat Sore';
+    } else {
+      greeting = 'Selamat Malam';
+    }
 
-class _HeaderWidgetState extends ConsumerState<HeaderWidget> {
-  @override
-  Widget build(BuildContext context) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        const Text(
-          'Mau Menginap\ndi mana ?',
-          style: TextStyle(
+        Text(
+          greeting,
+          style: const TextStyle(
             fontSize: 20,
             fontWeight: FontWeight.w800,
             height: 1.2,

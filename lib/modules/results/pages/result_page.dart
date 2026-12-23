@@ -64,18 +64,23 @@ class _ResultPageState extends ConsumerState<ResultPage> {
     return Scaffold(
       backgroundColor: isDark ? AppColors.dark : AppColors.background,
       appBar: AppBar(
-        backgroundColor: Colors.transparent,
+        backgroundColor: AppColors.primary,
+        foregroundColor: AppColors.white,
         elevation: 0,
-        leading: IconButton(
-          icon: Icon(
-            Icons.arrow_back_rounded,
-            color: isDark ? AppColors.textLight : AppColors.ink,
-          ),
-          onPressed: () => context.pop(),
-        ),
+        // leading: IconButton(
+        //   icon: Icon(
+        //     Icons.arrow_back_rounded,
+        //     color: isDark ? AppColors.textLight : AppColors.ink,
+        //   ),
+        //   onPressed: () => context.pop(),
+        // ),
         title: const Text(
           'Hasil Pencarian',
-          style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+          style: TextStyle(
+            fontSize: 18,
+            fontWeight: FontWeight.w700,
+            color: AppColors.white,
+          ),
         ),
         centerTitle: false,
       ),
