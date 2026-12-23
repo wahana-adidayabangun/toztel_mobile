@@ -12,7 +12,8 @@ class LocationSearchWidget extends ConsumerStatefulWidget {
   });
 
   @override
-  ConsumerState<LocationSearchWidget> createState() => _LocationSearchWidgetState();
+  ConsumerState<LocationSearchWidget> createState() =>
+      _LocationSearchWidgetState();
 }
 
 class _LocationSearchWidgetState extends ConsumerState<LocationSearchWidget> {
@@ -56,161 +57,165 @@ class _LocationSearchWidgetState extends ConsumerState<LocationSearchWidget> {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final fieldColor = isDark ? AppColors.dark : AppColors.background;
+    final textColor = isDark ? AppColors.textLight : AppColors.ink;
+    final query = _searchController.text.toLowerCase();
+    final results = _popularDestinations
+        .where((loc) => loc.toLowerCase().contains(query))
+        .toList();
 
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Padding(
-          padding: const EdgeInsets.all(20),
-          child: Container(
-            decoration: BoxDecoration(
-              color: isDark ? AppColors.cardDark : AppColors.surface,
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: AppColors.divider, width: 1),
-            ),
+    return Material(
+      type: MaterialType.transparency,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
             child: TextField(
               controller: _searchController,
               autofocus: true,
               style: TextStyle(
                 fontSize: 15,
-                color: isDark ? AppColors.textLight : AppColors.ink,
+                fontWeight: FontWeight.w600,
+                color: textColor,
               ),
               decoration: InputDecoration(
                 hintText: 'Kota, hotel, atau area...',
-                hintStyle: TextStyle(
+                hintStyle: const TextStyle(
                   color: AppColors.muted,
                   fontSize: 14,
+                  fontWeight: FontWeight.w500,
                 ),
-                prefixIcon: Icon(
+                prefixIcon: const Icon(
                   Icons.search_rounded,
-                  color: AppColors.muted,
-                  size: 20,
+                  color: AppColors.primary,
+                  size: 22,
                 ),
                 suffixIcon: _searchController.text.isNotEmpty
                     ? GestureDetector(
                         onTap: () => _searchController.clear(),
-                        child: Container(
-                          padding: const EdgeInsets.all(10),
-                          child: const Icon(
-                            Icons.close_rounded,
-                            size: 18,
-                            color: AppColors.muted,
-                          ),
+                        child: const Icon(
+                          Icons.cancel_rounded,
+                          size: 20,
+                          color: AppColors.muted,
                         ),
                       )
                     : null,
-                filled: false,
+                filled: true,
+                fillColor: fieldColor,
                 contentPadding: const EdgeInsets.symmetric(
                   horizontal: 16,
-                  vertical: 14,
+                  vertical: 16,
                 ),
-                border: InputBorder.none,
-                enabledBorder: InputBorder.none,
-                focusedBorder: InputBorder.none,
+                border: _inputBorder(Colors.transparent),
+                enabledBorder: _inputBorder(Colors.transparent),
+                focusedBorder: _inputBorder(AppColors.primary),
               ),
               onChanged: (value) {
                 setState(() {});
               },
             ),
           ),
-        ),
-        Expanded(
-          child: ListView(
-            padding: EdgeInsets.zero,
-            children: [
-              if (_searchController.text.isEmpty) ...[
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 20),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const SizedBox(height: 4),
-                      Text(
-                        'Terbaru',
-                        style: TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w700,
-                          color: isDark ? AppColors.textLight : AppColors.muted,
-                        ),
-                      ),
-                      const SizedBox(height: 16),
-                      ..._recentLocations.map((loc) => _LocationTile(
-                        title: loc,
-                        subtitle: 'Lokasi terbaru',
-                        icon: Icons.access_time_rounded,
-                        onTap: () => _selectLocation(loc),
-                      )),
-                      const SizedBox(height: 24),
-                      Text(
-                        'Tujuan Populer',
-                        style: TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w700,
-                          color: isDark ? AppColors.textLight : AppColors.muted,
-                        ),
-                      ),
-                      const SizedBox(height: 16),
-                      ..._popularDestinations.map((loc) => _LocationTile(
-                        title: loc,
-                        subtitle: 'Destinasi populer',
-                        icon: Icons.location_on_rounded,
-                        onTap: () => _selectLocation(loc),
-                      )),
-                    ],
+          Expanded(
+            child: ListView(
+              padding: EdgeInsets.fromLTRB(
+                20,
+                4,
+                20,
+                24 + MediaQuery.of(context).viewInsets.bottom,
+              ),
+              children: [
+                if (_searchController.text.isEmpty) ...[
+                  _buildSectionTitle('Terbaru', textColor),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: _recentLocations
+                        .map((loc) => _buildChip(loc, fieldColor, textColor))
+                        .toList(),
                   ),
-                ),
-              ] else ...[
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 20),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const SizedBox(height: 4),
-                      Text(
-                        'Hasil pencarian',
-                        style: TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w700,
-                          color: isDark ? AppColors.textLight : AppColors.muted,
-                        ),
-                      ),
-                      const SizedBox(height: 16),
-                      ..._popularDestinations
-                          .where((loc) =>
-                              loc.toLowerCase().contains(
-                                _searchController.text.toLowerCase(),
-                              ))
-                          .map((loc) => _LocationTile(
-                            title: loc,
-                            subtitle: 'Destinasi populer',
-                            icon: Icons.location_on_rounded,
-                            onTap: () => _selectLocation(loc),
-                          ))
-                          .toList(),
-                      if (_popularDestinations
-                          .where((loc) =>
-                              loc.toLowerCase().contains(
-                                _searchController.text.toLowerCase(),
-                              ))
-                          .isEmpty)
-                        const Padding(
-                          padding: EdgeInsets.symmetric(horizontal: 20),
-                          child: Text(
-                            'Tidak ada hasil ditemukan',
-                            style: TextStyle(
-                              fontSize: 14,
-                              color: AppColors.muted,
-                            ),
-                          ),
-                        ),
-                    ],
-                  ),
-                ),
+                  const SizedBox(height: 28),
+                  _buildSectionTitle('Tujuan Populer', textColor),
+                  ..._popularDestinations.map(_buildDestinationTile),
+                ] else ...[
+                  _buildSectionTitle('Hasil pencarian', textColor),
+                  ...results.map(_buildDestinationTile),
+                  if (results.isEmpty) _buildEmptyState(),
+                ],
               ],
-            ],
+            ),
           ),
+        ],
+      ),
+    );
+  }
+
+  OutlineInputBorder _inputBorder(Color color) {
+    return OutlineInputBorder(
+      borderRadius: BorderRadius.circular(18),
+      borderSide: BorderSide(color: color, width: 1.5),
+    );
+  }
+
+  Widget _buildSectionTitle(String title, Color color) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Text(
+        title,
+        style: TextStyle(
+          fontSize: 16,
+          fontWeight: FontWeight.w800,
+          color: color,
         ),
-      ],
+      ),
+    );
+  }
+
+  Widget _buildChip(String location, Color background, Color textColor) {
+    return ActionChip(
+      onPressed: () => _selectLocation(location),
+      avatar: const Icon(
+        Icons.history_rounded,
+        size: 16,
+        color: AppColors.primary,
+      ),
+      label: Text(location),
+      labelStyle: TextStyle(
+        fontSize: 13,
+        fontWeight: FontWeight.w600,
+        color: textColor,
+      ),
+      backgroundColor: background,
+      side: BorderSide.none,
+      shape: const StadiumBorder(),
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
+    );
+  }
+
+  Widget _buildDestinationTile(String location) {
+    return _LocationTile(
+      title: location,
+      subtitle: 'Destinasi populer',
+      icon: Icons.location_on_rounded,
+      onTap: () => _selectLocation(location),
+    );
+  }
+
+  Widget _buildEmptyState() {
+    return const Padding(
+      padding: EdgeInsets.symmetric(vertical: 40),
+      child: Center(
+        child: Column(
+          children: [
+            Icon(Icons.search_off_rounded, size: 48, color: AppColors.muted),
+            SizedBox(height: 12),
+            Text(
+              'Tidak ada hasil ditemukan',
+              style: TextStyle(fontSize: 14, color: AppColors.muted),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }
@@ -232,48 +237,38 @@ class _LocationTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
-    return Container(
-      decoration: BoxDecoration(
-        border: Border(
-          bottom: BorderSide(
-            color: AppColors.divider,
-            width: 0.5,
-          ),
-        ),
-      ),
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 4),
       child: ListTile(
-        contentPadding: const EdgeInsets.symmetric(horizontal: 0),
-        visualDensity: VisualDensity(horizontal: -4, vertical: -2),
+        onTap: onTap,
+        contentPadding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         leading: Container(
-          width: 32,
-          height: 32,
+          width: 44,
+          height: 44,
           decoration: BoxDecoration(
-            color: AppColors.primary.withValues(alpha: 0.08),
-            borderRadius: BorderRadius.circular(10),
+            color: AppColors.primary.withValues(alpha: 0.12),
+            borderRadius: BorderRadius.circular(14),
           ),
-          child: Icon(icon, color: AppColors.primary, size: 18),
+          child: Icon(icon, color: AppColors.primary, size: 22),
         ),
         title: Text(
           title,
           style: TextStyle(
             fontSize: 15,
-            fontWeight: FontWeight.w600,
+            fontWeight: FontWeight.w700,
             color: isDark ? AppColors.textLight : AppColors.ink,
           ),
         ),
         subtitle: Text(
           subtitle,
-          style: TextStyle(
-            fontSize: 12,
-            color: AppColors.muted,
-          ),
+          style: const TextStyle(fontSize: 12, color: AppColors.muted),
         ),
         trailing: const Icon(
-          Icons.chevron_right_rounded,
-          size: 16,
+          Icons.north_east_rounded,
+          size: 18,
           color: AppColors.muted,
         ),
-        onTap: onTap,
       ),
     );
   }

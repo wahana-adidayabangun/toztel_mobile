@@ -38,7 +38,7 @@ class _HeaderWidgetState extends ConsumerState<HeaderWidget> {
             icon: const Icon(
               MingCuteIcons.mgc_notification_line,
               size: 22,
-              color: AppColors.primary,
+              color: AppColors.white,
             ),
             onPressed: () => context.push(NotificationPage.routeName),
             padding: EdgeInsets.zero,

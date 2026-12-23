@@ -40,12 +40,14 @@ class _FormWidgetState extends ConsumerState<FormWidget> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Container(
-            width: 36,
-            height: 4,
-            decoration: BoxDecoration(
-              color: AppColors.divider,
-              borderRadius: BorderRadius.circular(2),
+          Center(
+            child: Container(
+              width: 44,
+              height: 5,
+              decoration: BoxDecoration(
+                color: AppColors.divider,
+                borderRadius: BorderRadius.circular(3),
+              ),
             ),
           ),
           const SizedBox(height: 20),
@@ -65,8 +67,8 @@ class _FormWidgetState extends ConsumerState<FormWidget> {
                   width: 36,
                   height: 36,
                   decoration: BoxDecoration(
-                    color: AppColors.divider,
-                    borderRadius: BorderRadius.circular(10),
+                    color: AppColors.divider.withValues(alpha: 0.6),
+                    shape: BoxShape.circle,
                   ),
                   child: const Icon(
                     Icons.close_rounded,
@@ -212,63 +214,68 @@ class _FormWidgetState extends ConsumerState<FormWidget> {
     required String value,
     required IconData icon,
     required VoidCallback onTap,
+    required bool isPlaceholder,
   }) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        width: double.infinity,
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-        decoration: BoxDecoration(
-          color: isDark ? AppColors.cardDark : AppColors.surface,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: AppColors.divider, width: 1),
-        ),
-        child: Row(
-          children: [
-            Container(
-              width: 36,
-              height: 36,
-              decoration: BoxDecoration(
-                color: AppColors.primary.withValues(alpha: 0.1),
-                borderRadius: BorderRadius.circular(10),
+    final radius = BorderRadius.circular(18);
+
+    return Material(
+      color: isDark ? AppColors.dark : AppColors.background,
+      borderRadius: radius,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: radius,
+        child: Padding(
+          padding: const EdgeInsets.all(12),
+          child: Row(
+            children: [
+              Container(
+                width: 44,
+                height: 44,
+                decoration: BoxDecoration(
+                  color: AppColors.primary.withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: Icon(icon, color: AppColors.primary, size: 22),
               ),
-              child: Icon(icon, color: AppColors.primary, size: 18),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    label,
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.muted,
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      label,
+                      style: const TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w500,
+                        color: AppColors.muted,
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    value.isEmpty ? label : value,
-                    style: TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w700,
-                      color: value.isEmpty
-                          ? AppColors.muted
-                          : (isDark ? AppColors.textLight : AppColors.ink),
+                    const SizedBox(height: 3),
+                    Text(
+                      value.isEmpty ? label : value,
+                      style: TextStyle(
+                        fontSize: 15,
+                        fontWeight: isPlaceholder
+                            ? FontWeight.w500
+                            : FontWeight.w700,
+                        color: isPlaceholder
+                            ? AppColors.muted
+                            : (isDark ? AppColors.textLight : AppColors.ink),
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ),
-            const Icon(
-              Icons.chevron_right_rounded,
-              color: AppColors.muted,
-              size: 18,
-            ),
-          ],
+              const SizedBox(width: 8),
+              const Icon(
+                Icons.chevron_right_rounded,
+                color: AppColors.muted,
+                size: 20,
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -278,13 +285,14 @@ class _FormWidgetState extends ConsumerState<FormWidget> {
   Widget build(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
       children: [
-        const SizedBox(height: 24),
         _buildSearchField(
           label: 'Lokasi',
           value: _location.isEmpty ? 'Masukkan lokasi' : _location,
           icon: Icons.location_on_rounded,
           onTap: _openLocationSheet,
+          isPlaceholder: _location.isEmpty,
         ),
         const SizedBox(height: 12),
         _buildSearchField(
@@ -294,6 +302,7 @@ class _FormWidgetState extends ConsumerState<FormWidget> {
               : _formatDateRange(),
           icon: Icons.calendar_today_rounded,
           onTap: _openCalendarSheet,
+          isPlaceholder: _dateRange == null,
         ),
         const SizedBox(height: 12),
         _buildSearchField(
@@ -301,11 +310,22 @@ class _FormWidgetState extends ConsumerState<FormWidget> {
           value: _formatGuestRoom(),
           icon: Icons.people_rounded,
           onTap: _openGuestRoomSheet,
+          isPlaceholder: false,
         ),
-        const SizedBox(height: 24),
-        SizedBox(
+        const SizedBox(height: 20),
+        Container(
           width: double.infinity,
-          height: 52,
+          height: 54,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(16),
+            boxShadow: [
+              BoxShadow(
+                color: AppColors.primary.withValues(alpha: 0.3),
+                blurRadius: 16,
+                offset: const Offset(0, 8),
+              ),
+            ],
+          ),
           child: CustomButton(
             text: 'Cari',
             onPressed: () {
@@ -326,7 +346,6 @@ class _FormWidgetState extends ConsumerState<FormWidget> {
             variant: CustomButtonVariant.primary,
           ),
         ),
-        const SizedBox(height: 16),
       ],
     );
   }

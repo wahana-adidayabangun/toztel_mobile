@@ -50,107 +50,140 @@ class _GuestRoomWidgetState extends ConsumerState<GuestRoomWidget> {
     });
   }
 
-  Widget _buildField({
-    required String label,
-    required int value,
-    required int index,
-    required bool isDark,
-  }) {
-    return Container(
-      decoration: BoxDecoration(
-        color: isDark ? AppColors.fieldDark : AppColors.fieldLight,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.divider, width: 1),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          _CounterButton(
-            icon: MingCuteIcons.mgc_delete_line,
-            onPressed: () => _decrement(index),
-            isDark: isDark,
-          ),
-          const SizedBox(width: 12),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-            child: Text(
-              value.toString(),
-              style: const TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.w800,
-                fontFamily: 'Inter',
-              ),
-            ),
-          ),
-          const SizedBox(width: 12),
-          _CounterButton(
-            icon: MingCuteIcons.mgc_add_line,
-            onPressed: () => _increment(index),
-            isDark: isDark,
-          ),
-        ],
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const Text(
-          'Tamu & Kamar',
-          style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800),
+    return SingleChildScrollView(
+      padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
+      child: SafeArea(
+        top: false,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            _buildCard(
+              label: 'Kamar',
+              description: 'Jumlah kamar',
+              icon: Icons.bed_rounded,
+              value: _rooms,
+              min: 1,
+              index: 0,
+              isDark: isDark,
+            ),
+            const SizedBox(height: 12),
+            _buildCard(
+              label: 'Dewasa',
+              description: 'Tamu dewasa',
+              icon: Icons.person_rounded,
+              value: _adults,
+              min: 1,
+              index: 1,
+              isDark: isDark,
+            ),
+            const SizedBox(height: 12),
+            _buildCard(
+              label: 'Anak-Anak',
+              description: 'Tamu anak',
+              icon: Icons.child_care_rounded,
+              value: _children,
+              min: 0,
+              index: 2,
+              isDark: isDark,
+            ),
+            const SizedBox(height: 24),
+            SizedBox(
+              width: double.infinity,
+              height: 54,
+              child: CustomButton(
+                text: 'Selesai',
+                onPressed: () {
+                  widget.onChanged?.call(_rooms, _adults, _children);
+                },
+                variant: CustomButtonVariant.primary,
+              ),
+            ),
+          ],
         ),
-        const SizedBox(height: 20),
-        _buildLabelRow('Kamar', _rooms, 0, isDark),
-        const SizedBox(height: 16),
-        _buildLabelRow('Dewasa', _adults, 1, isDark),
-        const SizedBox(height: 16),
-        _buildLabelRow('Anak-Anak', _children, 2, isDark),
-        const SizedBox(height: 24),
-        SizedBox(
-          width: double.infinity,
-          height: 52,
-          child: CustomButton(
-            text: 'Selesai',
-            onPressed: () {
-              widget.onChanged?.call(_rooms, _adults, _children);
-            },
-            variant: CustomButtonVariant.primary,
-          ),
-        ),
-      ],
+      ),
     );
   }
 
-  Widget _buildLabelRow(
-    String label,
-    int value,
-    int index,
-    bool isDark,
-  ) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        Text(
-          label,
-          style: TextStyle(
-            fontSize: 14,
-            fontWeight: FontWeight.w600,
-            color: isDark ? AppColors.textLight : AppColors.ink,
+  Widget _buildCard({
+    required String label,
+    required String description,
+    required IconData icon,
+    required int value,
+    required int min,
+    required int index,
+    required bool isDark,
+  }) {
+    final textColor = isDark ? AppColors.textLight : AppColors.ink;
+
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: isDark ? AppColors.fieldDark : AppColors.fieldLight,
+        borderRadius: BorderRadius.circular(18),
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 44,
+            height: 44,
+            decoration: BoxDecoration(
+              color: AppColors.primary.withValues(alpha: 0.12),
+              borderRadius: BorderRadius.circular(14),
+            ),
+            child: Icon(icon, color: AppColors.primary, size: 22),
           ),
-        ),
-        _buildField(
-          label: '',
-          value: value,
-          index: index,
-          isDark: isDark,
-        ),
-      ],
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  label,
+                  style: TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
+                    color: textColor,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  description,
+                  style: const TextStyle(fontSize: 12, color: AppColors.muted),
+                ),
+              ],
+            ),
+          ),
+          _CounterButton(
+            icon: Icons.remove_rounded,
+            onPressed: () => _decrement(index),
+            isActive: value > min,
+            filled: false,
+          ),
+          SizedBox(
+            width: 40,
+            child: Text(
+              value.toString(),
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.w800,
+                fontFamily: 'Inter',
+                color: textColor,
+              ),
+            ),
+          ),
+          _CounterButton(
+            icon: Icons.add_rounded,
+            onPressed: () => _increment(index),
+            isActive: true,
+            filled: true,
+          ),
+        ],
+      ),
     );
   }
 }
@@ -158,29 +191,35 @@ class _GuestRoomWidgetState extends ConsumerState<GuestRoomWidget> {
 class _CounterButton extends StatelessWidget {
   final IconData icon;
   final VoidCallback onPressed;
-  final bool isDark;
+  final bool isActive;
+  final bool filled;
 
   const _CounterButton({
     required this.icon,
     required this.onPressed,
-    required this.isDark,
+    required this.isActive,
+    required this.filled,
   });
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: 34,
-      height: 34,
-      decoration: BoxDecoration(
-        color: AppColors.primary.withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: AppColors.divider, width: 1),
+    final color = isActive ? AppColors.primary : AppColors.muted;
+
+    return Material(
+      color: filled ? AppColors.primary : Colors.transparent,
+      shape: CircleBorder(
+        side: filled
+            ? BorderSide.none
+            : BorderSide(color: color.withValues(alpha: 0.5), width: 1.5),
       ),
-      child: IconButton(
-        icon: Icon(icon, size: 16, color: AppColors.primary),
-        onPressed: onPressed,
-        padding: EdgeInsets.zero,
-        constraints: const BoxConstraints(),
+      child: InkWell(
+        onTap: onPressed,
+        customBorder: const CircleBorder(),
+        child: SizedBox(
+          width: 36,
+          height: 36,
+          child: Icon(icon, size: 18, color: filled ? Colors.white : color),
+        ),
       ),
     );
   }
