@@ -4,6 +4,7 @@ import '../../../core/widgets/custom_button.dart';
 import '../../../core/widgets/location_search_widget.dart';
 import '../../../core/widgets/calendar_widget.dart';
 import '../../../core/widgets/guest_room_widget.dart';
+import '../../results/models/result_model.dart';
 
 class FormWidget extends ConsumerStatefulWidget {
   const FormWidget({super.key});
@@ -307,7 +308,21 @@ class _FormWidgetState extends ConsumerState<FormWidget> {
           height: 52,
           child: CustomButton(
             text: 'Cari',
-            onPressed: () {},
+            onPressed: () {
+              final params = ResultSearchParams(
+                location: _location.isNotEmpty ? _location : '',
+                checkIn: _dateRange?.start != null
+                    ? '${_dateRange!.start.year}-${_dateRange!.start.month.toString().padLeft(2, '0')}-${_dateRange!.start.day.toString().padLeft(2, '0')}'
+                    : '',
+                checkOut: _dateRange?.end != null
+                    ? '${_dateRange!.end.year}-${_dateRange!.end.month.toString().padLeft(2, '0')}-${_dateRange!.end.day.toString().padLeft(2, '0')}'
+                    : '',
+                rooms: _rooms,
+                adults: _adults,
+                children: _children,
+              );
+              context.push('/results', extra: params);
+            },
             variant: CustomButtonVariant.primary,
           ),
         ),

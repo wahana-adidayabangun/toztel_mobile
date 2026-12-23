@@ -11,3 +11,4 @@ export 'package:ming_cute_icons/ming_cute_icons.dart';
 export 'package:flutter/services.dart';
 export 'package:geolocator/geolocator.dart';
 export 'package:flutter_local_notifications/flutter_local_notifications.dart';
+export 'package:cached_network_image/cached_network_image.dart';

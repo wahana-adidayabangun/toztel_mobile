@@ -18,6 +18,9 @@ import '../modules/home/pages/home_page.dart';
 
 import '../modules/notification/pages/notification_page.dart';
 
+import '../modules/results/pages/result_page.dart';
+import '../modules/results/models/result_model.dart';
+
 import '../modules/payment/pages/select_payment.dart';
 import '../modules/payment/pages/pay_page.dart';
 
@@ -46,6 +49,7 @@ class AppRoutes {
 
   static const home = '/home';
   static const notification = '/notification';
+  static const results = '/results';
   static const products = '/products';
   static const categories = '/categories';
   static const categoryDetail = '/categories/detail/:id';
@@ -250,6 +254,19 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: AppRoutes.notification,
         name: 'notification',
         builder: (context, state) => const NotificationPage(),
+      ),
+      GoRoute(
+        path: AppRoutes.results,
+        name: 'results',
+        builder: (context, state) {
+          final params = state.extra as ResultSearchParams?;
+          if (params == null) {
+            return const Scaffold(
+              body: Center(child: Text('Missing search params')),
+            );
+          }
+          return ResultPage(params: params);
+        },
       ),
 
       GoRoute(
