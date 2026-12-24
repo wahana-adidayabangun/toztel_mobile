@@ -13,8 +13,9 @@ final profileControllerProvider = FutureProvider<ProfileModel?>((ref) async {
     final data = response.data;
 
     if (data is Map<String, dynamic>) {
-      // Bisa dibungkus { "user": {...} } atau langsung objek user
-      final user = data['user'] as Map<String, dynamic>? ?? data;
+      // Response dibungkus { "status", "message", "data": {...} }
+      final user = data['data'] as Map<String, dynamic>?;
+      if (user == null) return null;
       return ProfileModel.fromJson(user);
     }
     return null;

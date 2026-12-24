@@ -21,11 +21,22 @@ class ProfilePage extends ConsumerWidget {
         child: profileAsync.when(
           loading: () => const Center(child: CircularProgressIndicator()),
           error: (e, _) => Center(
-            child: Text(
-              'Gagal memuat profil',
-              style: TextStyle(
-                color: isDark ? AppColors.muted : Colors.grey[600],
-              ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  Icons.cloud_off_rounded,
+                  size: 48,
+                  color: isDark ? AppColors.muted : Colors.grey[400],
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  'Gagal memuat profil',
+                  style: TextStyle(
+                    color: isDark ? AppColors.muted : Colors.grey[600],
+                  ),
+                ),
+              ],
             ),
           ),
           data: (profile) => _buildContent(context, ref, isDark, profile),
@@ -44,26 +55,18 @@ class ProfilePage extends ConsumerWidget {
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
       children: [
         _buildHeader(context, isDark, profile),
-        const SizedBox(height: 20),
+        const SizedBox(height: 16),
         if (profile != null && profile.isTempoMember) ...[
           _buildTempoCard(context, ref, isDark),
-          const SizedBox(height: 12),
+          const SizedBox(height: 16),
         ],
+        _buildSectionTitle('Akun', isDark),
         _buildMenuGroup(context, isDark, [
           _MenuItem(
             icon: Icons.receipt_long_rounded,
             label: 'Pesanan Saya',
             onTap: () => context.push(AppRoutes.orders),
           ),
-          _MenuItem(
-            icon: Icons.request_quote_rounded,
-            label: 'Tagihan Saya',
-            badge: 'Tempo',
-            onTap: () => context.push(AppRoutes.bills),
-          ),
-        ]),
-        const SizedBox(height: 12),
-        _buildMenuGroup(context, isDark, [
           _MenuItem(
             icon: Icons.lock_outline_rounded,
             label: 'Keamanan',
@@ -80,7 +83,8 @@ class ProfilePage extends ConsumerWidget {
             onTap: () => context.push(AppRoutes.settings),
           ),
         ]),
-        const SizedBox(height: 12),
+        const SizedBox(height: 16),
+        _buildSectionTitle('Informasi & Bantuan', isDark),
         _buildMenuGroup(context, isDark, [
           _MenuItem(
             icon: Icons.info_outline_rounded,
@@ -103,7 +107,7 @@ class ProfilePage extends ConsumerWidget {
             onTap: () => context.push(AppRoutes.categoryHelp),
           ),
         ]),
-        const SizedBox(height: 20),
+        const SizedBox(height: 24),
         _buildLogoutButton(context, ref, isDark),
       ],
     );
@@ -114,77 +118,122 @@ class ProfilePage extends ConsumerWidget {
     bool isDark,
     ProfileModel? profile,
   ) {
+    final name = profile?.name.isNotEmpty == true ? profile!.name : 'Pengguna';
+
+    final isVerified = profile?.isVerified == 1;
+
     return Container(
-      padding: const EdgeInsets.all(16),
+      width: double.infinity,
+      padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: isDark ? AppColors.cardDark : AppColors.surface,
-        borderRadius: BorderRadius.circular(16),
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            AppColors.primary,
+            Color.lerp(AppColors.primary, Colors.black, 0.25)!,
+          ],
+        ),
+        borderRadius: BorderRadius.circular(24),
       ),
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          CircleAvatar(
-            radius: 30,
-            backgroundColor: AppColors.primary.withValues(alpha: 0.12),
-            backgroundImage: profile?.avatar != null
-                ? NetworkImage(profile!.avatar!)
-                : null,
-            child: profile?.avatar == null
-                ? Text(
-                    _initials(profile?.name ?? 'U'),
-                    style: const TextStyle(
-                      fontSize: 20,
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.primary,
-                    ),
-                  )
-                : null,
+          // Avatar
+          Container(
+            padding: const EdgeInsets.all(3),
+            decoration: const BoxDecoration(
+              color: Colors.white,
+              shape: BoxShape.circle,
+            ),
+            child: CircleAvatar(
+              radius: 38,
+              backgroundColor: Colors.white,
+              backgroundImage: profile?.avatar != null
+                  ? NetworkImage(profile!.avatar!)
+                  : null,
+              child: profile?.avatar == null
+                  ? Text(
+                      _initials(name),
+                      style: const TextStyle(
+                        fontSize: 23,
+                        fontWeight: FontWeight.w800,
+                        color: AppColors.primary,
+                      ),
+                    )
+                  : null,
+            ),
           ),
-          const SizedBox(width: 14),
+
+          const SizedBox(width: 16),
+
+          // Profile Information
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
-                  profile?.name.isNotEmpty == true ? profile!.name : 'Pengguna',
-                  style: TextStyle(
+                  name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
                     fontSize: 18,
-                    fontWeight: FontWeight.w700,
-                    color: isDark ? Colors.white : AppColors.ink,
+                    fontWeight: FontWeight.w800,
+                    color: Colors.white,
                   ),
                 ),
-                const SizedBox(height: 2),
+
+                const SizedBox(height: 5),
+
                 Text(
                   profile?.email ?? '-',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     fontSize: 12,
-                    color: isDark ? AppColors.muted : Colors.grey[600],
+                    color: Colors.white.withValues(alpha: 0.85),
                   ),
                 ),
-                if (profile?.memberType != null) ...[
-                  const SizedBox(height: 6),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: 2,
+
+                if (profile?.phone != null && profile!.phone!.isNotEmpty) ...[
+                  const SizedBox(height: 3),
+                  Text(
+                    profile.phone!,
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: Colors.white.withValues(alpha: 0.85),
                     ),
-                    decoration: BoxDecoration(
-                      color: profile!.isTempoMember
-                          ? AppColors.warning.withValues(alpha: 0.12)
-                          : AppColors.primary.withValues(alpha: 0.12),
-                      borderRadius: BorderRadius.circular(6),
+                  ),
+                ],
+
+                const SizedBox(height: 10),
+
+                // Status Badges
+                Wrap(
+                  spacing: 6,
+                  runSpacing: 6,
+                  children: [
+                    _buildBadge(
+                      icon: isVerified
+                          ? Icons.verified_rounded
+                          : Icons.warning_rounded,
+                      label: isVerified ? 'Terverifikasi' : 'Belum Verifikasi',
+                      color: isVerified ? AppColors.success : AppColors.warning,
                     ),
-                    child: Text(
-                      profile.isTempoMember ? 'Member Tempo' : 'Member Biasa',
-                      style: TextStyle(
-                        fontSize: 10,
-                        fontWeight: FontWeight.w700,
+
+                    if (profile?.memberType != null)
+                      _buildBadge(
+                        icon: Icons.workspace_premium_rounded,
+                        label: profile!.isTempoMember
+                            ? 'Member Tempo'
+                            : 'Member Biasa',
                         color: profile.isTempoMember
                             ? AppColors.warning
                             : AppColors.primary,
                       ),
-                    ),
-                  ),
-                ],
+                  ],
+                ),
               ],
             ),
           ),
@@ -193,57 +242,108 @@ class ProfilePage extends ConsumerWidget {
     );
   }
 
+  Widget _buildBadge({
+    required IconData icon,
+    required String label,
+    required Color color,
+  }) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 14, color: color),
+          const SizedBox(width: 5),
+          Text(
+            label,
+            style: TextStyle(
+              fontSize: 11,
+              fontWeight: FontWeight.w700,
+              color: color,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _buildTempoCard(BuildContext context, WidgetRef ref, bool isDark) {
-    return InkWell(
-      onTap: () => context.push(AppRoutes.bills),
-      borderRadius: BorderRadius.circular(14),
-      child: Container(
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          gradient: AppColors.primaryGradient,
-          borderRadius: BorderRadius.circular(14),
+    final radius = BorderRadius.circular(18);
+
+    return Material(
+      color: isDark ? AppColors.cardDark : AppColors.surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: radius,
+        side: BorderSide(color: AppColors.warning.withValues(alpha: 0.4)),
+      ),
+      child: InkWell(
+        onTap: () => context.push(AppRoutes.bills),
+        borderRadius: radius,
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Row(
+            children: [
+              Container(
+                width: 46,
+                height: 46,
+                decoration: BoxDecoration(
+                  gradient: AppColors.primaryGradient,
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: const Icon(
+                  Icons.request_quote_rounded,
+                  color: Colors.white,
+                  size: 24,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Tagihan Tempo',
+                      style: TextStyle(
+                        color: isDark ? Colors.white : AppColors.ink,
+                        fontSize: 15,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      'Lihat & bayar tagihan tempo Anda',
+                      style: TextStyle(
+                        color: isDark ? AppColors.muted : Colors.grey[600],
+                        fontSize: 12,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Icon(
+                Icons.chevron_right_rounded,
+                color: isDark ? AppColors.muted : Colors.grey[400],
+              ),
+            ],
+          ),
         ),
-        child: Row(
-          children: [
-            Container(
-              width: 44,
-              height: 44,
-              decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.2),
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: const Icon(
-                Icons.request_quote_rounded,
-                color: Colors.white,
-                size: 24,
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Text(
-                    'Tagihan Tempo',
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 15,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    'Lihat & bayar tagihan tempo Anda',
-                    style: TextStyle(
-                      color: Colors.white.withValues(alpha: 0.9),
-                      fontSize: 12,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const Icon(Icons.chevron_right_rounded, color: Colors.white),
-          ],
+      ),
+    );
+  }
+
+  Widget _buildSectionTitle(String title, bool isDark) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(4, 0, 4, 8),
+      child: Text(
+        title,
+        style: TextStyle(
+          fontSize: 13,
+          fontWeight: FontWeight.w700,
+          color: isDark ? AppColors.muted : Colors.grey[600],
         ),
       ),
     );
@@ -254,11 +354,10 @@ class ProfilePage extends ConsumerWidget {
     bool isDark,
     List<_MenuItem> items,
   ) {
-    return Container(
-      decoration: BoxDecoration(
-        color: isDark ? AppColors.cardDark : AppColors.surface,
-        borderRadius: BorderRadius.circular(14),
-      ),
+    return Material(
+      color: isDark ? AppColors.cardDark : AppColors.surface,
+      borderRadius: BorderRadius.circular(18),
+      clipBehavior: Clip.antiAlias,
       child: Column(
         children: items.asMap().entries.map((entry) {
           final item = entry.value;
@@ -267,15 +366,25 @@ class ProfilePage extends ConsumerWidget {
             children: [
               ListTile(
                 onTap: item.onTap,
-                leading: Icon(item.icon, size: 22, color: AppColors.primary),
+                leading: Container(
+                  width: 38,
+                  height: 38,
+                  decoration: BoxDecoration(
+                    color: AppColors.primary.withValues(alpha: 0.12),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Icon(item.icon, size: 20, color: AppColors.primary),
+                ),
                 title: Row(
                   children: [
-                    Text(
-                      item.label,
-                      style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w500,
-                        color: isDark ? Colors.white : AppColors.ink,
+                    Flexible(
+                      child: Text(
+                        item.label,
+                        style: TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                          color: isDark ? Colors.white : AppColors.ink,
+                        ),
                       ),
                     ),
                     if (item.badge != null) ...[
@@ -305,11 +414,8 @@ class ProfilePage extends ConsumerWidget {
                   Icons.chevron_right_rounded,
                   color: isDark ? AppColors.muted : Colors.grey[400],
                 ),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(14),
-                ),
                 contentPadding: const EdgeInsets.symmetric(
-                  horizontal: 16,
+                  horizontal: 14,
                   vertical: 4,
                 ),
               ),
@@ -317,7 +423,7 @@ class ProfilePage extends ConsumerWidget {
                 Divider(
                   height: 1,
                   thickness: 1,
-                  indent: 16,
+                  indent: 68,
                   color: isDark
                       ? AppColors.muted.withValues(alpha: 0.15)
                       : AppColors.divider,
@@ -335,26 +441,30 @@ class ProfilePage extends ConsumerWidget {
       variant: CustomButtonVariant.outline,
       foregroundColor: AppColors.danger,
       prefixIcon: Icons.logout_rounded,
+      height: 52,
+      borderRadius: 14,
       onPressed: () async {
         final confirmed = await showDialog<bool>(
           context: context,
           builder: (context) => AlertDialog(
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(20),
             ),
             title: const Text('Keluar'),
             content: const Text('Apakah Anda yakin ingin keluar dari akun?'),
             actions: [
-              TextButton(
+              CustomButton(
+                text: 'Batal',
+                variant: CustomButtonVariant.ghost,
+                isExpanded: false,
                 onPressed: () => Navigator.pop(context, false),
-                child: const Text('Batal'),
               ),
-              FilledButton(
+              CustomButton(
+                text: 'Keluar',
+                variant: CustomButtonVariant.primary,
+                backgroundColor: AppColors.danger,
+                isExpanded: false,
                 onPressed: () => Navigator.pop(context, true),
-                style: FilledButton.styleFrom(
-                  backgroundColor: AppColors.danger,
-                ),
-                child: const Text('Keluar'),
               ),
             ],
           ),
