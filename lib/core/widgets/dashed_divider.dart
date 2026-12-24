@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import '../exports/core.dart';
 
 /// Garis putus-putus horizontal. Dipakai di TicketVoucherCard untuk
 /// meniru sobekan tiket, tapi dibuat generic supaya bisa dipakai

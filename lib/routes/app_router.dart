@@ -16,6 +16,7 @@ import '../modules/auth/pages/forgot_password_page.dart';
 
 import '../modules/home/pages/home_page.dart';
 
+import '../modules/my_bookings/pages/my_booking_page.dart';
 import '../modules/notification/pages/notification_page.dart';
 
 import '../modules/promo/pages/promo_page.dart';
@@ -387,6 +388,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             path: AppRoutes.home,
             name: 'home',
             builder: (context, state) => const HomePage(),
+          ),
+          GoRoute(
+            path: AppRoutes.booking,
+            name: 'booking',
+            builder: (context, state) => const MyBookingPage(),
           ),
           GoRoute(
             path: AppRoutes.promo,

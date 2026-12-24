@@ -1,6 +1,9 @@
 import '../../../core/exceptions/validation_exception.dart';
 import '../../../core/exports/core.dart';
 import '../../../core/providers/auth_provider.dart';
+import '../../../core/theme/app_colors.dart';
+import '../../../core/widgets/custom_button.dart';
+import '../../../core/widgets/custom_field.dart';
 import '../../../modules/auth/controllers/auth_controller.dart';
 import '../../../routes/app_router.dart';
 
@@ -42,22 +45,6 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
     super.dispose();
   }
 
-  InputDecoration _decoration({
-    required String label,
-    required IconData icon,
-    String? apiKey,
-    Widget? suffixIcon,
-  }) {
-    final errorText = apiKey == null ? null : _serverError(apiKey);
-    return InputDecoration(
-      labelText: label,
-      prefixIcon: Icon(icon),
-      border: const OutlineInputBorder(),
-      suffixIcon: suffixIcon,
-      errorText: errorText,
-    );
-  }
-
   Future<void> _handleRegister() async {
     setState(() => _serverErrors = {});
 
@@ -65,7 +52,9 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
 
     if (!_isTermsChecked) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Anda harus menyetujui Syarat & Ketentuan')),
+        const SnackBar(
+          content: Text('Anda harus menyetujui Syarat & Ketentuan'),
+        ),
       );
       return;
     }
@@ -85,12 +74,12 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
           );
 
       final authState = ref.read(authControllerProvider);
-          authState.whenOrNull(
-            data: (_) {
-              if (!mounted) return;
-              final authData = ref.read(authControllerProvider).asData?.value;
-              final isVerified = authData?.isVerified ?? 0;
-              if (!mounted) return;
+      authState.whenOrNull(
+        data: (_) {
+          if (!mounted) return;
+          final authData = ref.read(authControllerProvider).asData?.value;
+          final isVerified = authData?.isVerified ?? 0;
+          if (!mounted) return;
           if (isVerified == 0) {
             // print('DEBUG: [REGISTER_PAGE] Navigating to /verify');
             context.go(
@@ -127,203 +116,285 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Scaffold(
-      appBar: AppBar(title: Text('Register')),
+      appBar: AppBar(
+        title: const Text(
+          'Register',
+          style: TextStyle(fontWeight: FontWeight.bold, color: Colors.white),
+        ),
+        centerTitle: true,
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        backgroundColor: AppColors.primary,
+        foregroundColor: Colors.white,
+      ),
       body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Form(
-            key: _formKey,
-            child: ListView(
-              children: [
-                Text(
-                  'Buat Akun',
-                  style: Theme.of(context).textTheme.headlineMedium
-                      ?.copyWith(fontWeight: FontWeight.bold),
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  'Isi data di bawah untuk mendaftar',
-                  style: Theme.of(context).textTheme.bodyMedium
-                      ?.copyWith(color: Colors.grey[600]),
-                ),
-                const SizedBox(height: 32),
-
-                TextFormField(
-                  controller: _nameController,
-                  decoration: _decoration(
-                    label: 'Nama Lengkap',
-                    icon: Icons.person_outline,
-                    apiKey: 'name',
+        top: false,
+        child: SingleChildScrollView(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _buildHeader(),
+              Transform.translate(
+                offset: const Offset(0, -32),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  child: Column(
+                    children: [
+                      _buildFormCard(isDark),
+                      const SizedBox(height: 16),
+                      _buildLoginSection(isDark),
+                    ],
                   ),
-                  validator: (value) {
-                    final server = _serverError('name');
-                    if (server != null) return server;
-                    if (value == null || value.isEmpty)
-                      return 'Nama wajib diisi';
-                    return null;
-                  },
                 ),
-                const SizedBox(height: 16),
-
-                TextFormField(
-                  controller: _emailController,
-                  keyboardType: TextInputType.emailAddress,
-                  decoration: _decoration(
-                    label: 'Email',
-                    icon: Icons.email_outlined,
-                    apiKey: 'email',
-                  ),
-                  validator: (value) {
-                    final server = _serverError('email');
-                    if (server != null) return server;
-                    if (value == null || value.isEmpty) {
-                      return 'Email wajib diisi';
-                    }
-                    if (!value.contains('@')) {
-                      return 'Format email tidak valid';
-                    }
-                    return null;
-                  },
-                ),
-                const SizedBox(height: 16),
-
-                TextFormField(
-                  controller: _phoneController,
-                  keyboardType: TextInputType.phone,
-                  decoration: _decoration(
-                    label: 'Nomor Whatsapp',
-                    icon: Icons.phone_outlined,
-                    apiKey: 'phone',
-                  ),
-                  validator: (value) {
-                    final server = _serverError('phone');
-                    if (server != null) return server;
-                    if (value == null || value.trim().isEmpty) {
-                      return 'Nomor telepon wajib diisi';
-                    }
-                    final digits = value.trim().replaceAll(RegExp(r'[\D]'), '');
-                    if (digits.length < 8 || digits.length > 15) {
-                      return 'Masukkan nomor telepon yang valid';
-                    }
-                    return null;
-                  },
-                ),
-                const SizedBox(height: 16),
-
-                TextFormField(
-                  controller: _passwordController,
-                  obscureText: _obscurePassword,
-                  decoration: _decoration(
-                    label: 'Password',
-                    icon: Icons.lock_outline,
-                    apiKey: 'password',
-                    suffixIcon: IconButton(
-                      icon: Icon(
-                        _obscurePassword
-                            ? Icons.visibility_outlined
-                            : Icons.visibility_off_outlined,
-                      ),
-                      onPressed: () {
-                        setState(() => _obscurePassword = !_obscurePassword);
-                      },
-                    ),
-                  ),
-                  validator: (value) {
-                    final server = _serverError('password');
-                    if (server != null) return server;
-                    if (value == null || value.isEmpty)
-                      return 'Password wajib diisi';
-                    if (value.length < 6) return 'Minimal 6 karakter';
-                    return null;
-                  },
-                ),
-                const SizedBox(height: 16),
-
-                TextFormField(
-                  controller: _confirmPasswordController,
-                  obscureText: _obscurePassword,
-                  decoration: _decoration(
-                    label: 'Konfirmasi Password',
-                    icon: Icons.lock_outline,
-                    apiKey: 'password_confirmation',
-                  ),
-                  validator: (value) {
-                    final server = _serverError('password_confirmation');
-                    if (server != null) return server;
-                    if (value != _passwordController.text) {
-                      return 'Password tidak sama';
-                    }
-                    return null;
-                  },
-                ),
-                const SizedBox(height: 24),
-
-                Row(
-                  children: [
-                    Checkbox(
-                      value: _isTermsChecked,
-                      onChanged: (val) => setState(() => _isTermsChecked = val ?? false),
-                    ),
-                    Expanded(
-                      child: Text.rich(
-                        TextSpan(
-                          text: 'Saya menyetujui ',
-                          children: [
-                            TextSpan(
-                              text: 'Syarat & Ketentuan ',
-                              style: const TextStyle(
-                                fontWeight: FontWeight.bold,
-                                decoration: TextDecoration.underline,
-                              ),
-                            ),
-                            const TextSpan(text: 'serta '),
-                            TextSpan(
-                              text: 'Kebijakan Privasi ',
-                              style: const TextStyle(
-                                fontWeight: FontWeight.bold,
-                                decoration: TextDecoration.underline,
-                              ),
-                            ),
-                            const TextSpan(text: 'yang berlaku.'),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 24),
-
-                FilledButton(
-                  onPressed: _isLoading ? null : _handleRegister,
-                  style: FilledButton.styleFrom(
-                    padding: const EdgeInsets.symmetric(vertical: 16),
-                  ),
-                  child: _isLoading
-                      ? const SizedBox(
-                          height: 20,
-                          width: 20,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        )
-                      : const Text('Daftar'),
-                ),
-                const SizedBox(height: 16),
-
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    const Text('Sudah punya akun?'),
-                    TextButton(
-                      onPressed: () => context.push(AppRoutes.login),
-                      child: const Text('Masuk'),
-                    ),
-                  ],
-                ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ),
+    );
+  }
+
+  Widget _buildHeader() {
+    return Container(
+      padding: const EdgeInsets.fromLTRB(28, 12, 28, 64),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            AppColors.primary,
+            Color.lerp(AppColors.primary, Colors.black, 0.25)!,
+          ],
+        ),
+        borderRadius: const BorderRadius.vertical(bottom: Radius.circular(36)),
+      ),
+      child: Column(
+        children: [
+          Container(
+            width: 76,
+            height: 76,
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.15),
+              borderRadius: BorderRadius.circular(24),
+              border: Border.all(color: Colors.white.withValues(alpha: 0.3)),
+            ),
+            child: const Icon(
+              Icons.person_add_alt_1_rounded,
+              size: 38,
+              color: Colors.white,
+            ),
+          ),
+          const SizedBox(height: 20),
+          const Text(
+            'Buat Akun',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: 26,
+              fontWeight: FontWeight.w800,
+              color: Colors.white,
+            ),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            'Isi data di bawah untuk mendaftar',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: 14,
+              color: Colors.white.withValues(alpha: 0.85),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildFormCard(bool isDark) {
+    final iconColor = isDark ? AppColors.muted : AppColors.grey;
+
+    return Container(
+      padding: const EdgeInsets.fromLTRB(20, 24, 20, 20),
+      decoration: BoxDecoration(
+        color: isDark ? AppColors.cardDark : Colors.white,
+        borderRadius: BorderRadius.circular(24),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: isDark ? 0.35 : 0.08),
+            blurRadius: 28,
+            offset: const Offset(0, 12),
+          ),
+        ],
+      ),
+      child: Form(
+        key: _formKey,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            CustomField(
+              controller: _nameController,
+              label: 'Nama Lengkap',
+              prefixIcon: Icon(Icons.person_outline_rounded, color: iconColor),
+              validator: (value) {
+                final server = _serverError('name');
+                if (server != null) return server;
+                if (value == null || value.isEmpty) {
+                  return 'Nama wajib diisi';
+                }
+                return null;
+              },
+            ),
+            const SizedBox(height: 16),
+            CustomField(
+              controller: _emailController,
+              keyboardType: TextInputType.emailAddress,
+              label: 'Email',
+              prefixIcon: Icon(Icons.email_outlined, color: iconColor),
+              validator: (value) {
+                final server = _serverError('email');
+                if (server != null) return server;
+                if (value == null || value.isEmpty) {
+                  return 'Email wajib diisi';
+                }
+                if (!value.contains('@')) {
+                  return 'Format email tidak valid';
+                }
+                return null;
+              },
+            ),
+            const SizedBox(height: 16),
+            CustomField(
+              controller: _phoneController,
+              keyboardType: TextInputType.phone,
+              label: 'Nomor Whatsapp',
+              prefixIcon: Icon(Icons.phone_outlined, color: iconColor),
+              validator: (value) {
+                final server = _serverError('phone');
+                if (server != null) return server;
+                if (value == null || value.trim().isEmpty) {
+                  return 'Nomor telepon wajib diisi';
+                }
+                final digits = value.trim().replaceAll(RegExp(r'[\D]'), '');
+                if (digits.length < 8 || digits.length > 15) {
+                  return 'Masukkan nomor telepon yang valid';
+                }
+                return null;
+              },
+            ),
+            const SizedBox(height: 16),
+            CustomField(
+              controller: _passwordController,
+              obscured: _obscurePassword,
+              label: 'Password',
+              prefixIcon: Icon(Icons.lock_outline_rounded, color: iconColor),
+              suffixIcon: IconButton(
+                icon: Icon(
+                  _obscurePassword
+                      ? Icons.visibility_outlined
+                      : Icons.visibility_off_outlined,
+                  size: 20,
+                  color: iconColor,
+                ),
+                onPressed: () {
+                  setState(() => _obscurePassword = !_obscurePassword);
+                },
+              ),
+              validator: (value) {
+                final server = _serverError('password');
+                if (server != null) return server;
+                if (value == null || value.isEmpty) {
+                  return 'Password wajib diisi';
+                }
+                if (value.length < 6) return 'Minimal 6 karakter';
+                return null;
+              },
+            ),
+            const SizedBox(height: 16),
+            CustomField(
+              controller: _confirmPasswordController,
+              obscured: _obscurePassword,
+              label: 'Konfirmasi Password',
+              prefixIcon: Icon(Icons.lock_outline_rounded, color: iconColor),
+              validator: (value) {
+                final server = _serverError('password_confirmation');
+                if (server != null) return server;
+                if (value != _passwordController.text) {
+                  return 'Password tidak sama';
+                }
+                return null;
+              },
+            ),
+            const SizedBox(height: 16),
+            _buildTerms(isDark),
+            const SizedBox(height: 20),
+            CustomButton(
+              text: 'Daftar',
+              variant: CustomButtonVariant.primary,
+              suffixIcon: Icons.arrow_forward_rounded,
+              height: 52,
+              borderRadius: 14,
+              isLoading: _isLoading,
+              onPressed: _handleRegister,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildTerms(bool isDark) {
+    const linkStyle = TextStyle(
+      fontWeight: FontWeight.bold,
+      decoration: TextDecoration.underline,
+    );
+
+    return Row(
+      children: [
+        Checkbox(
+          value: _isTermsChecked,
+          activeColor: AppColors.primary,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
+          onChanged: (val) => setState(() => _isTermsChecked = val ?? false),
+        ),
+        Expanded(
+          child: Text.rich(
+            const TextSpan(
+              text: 'Saya menyetujui ',
+              children: [
+                TextSpan(text: 'Syarat & Ketentuan ', style: linkStyle),
+                TextSpan(text: 'serta '),
+                TextSpan(text: 'Kebijakan Privasi ', style: linkStyle),
+                TextSpan(text: 'yang berlaku.'),
+              ],
+            ),
+            style: TextStyle(
+              fontSize: 13,
+              height: 1.4,
+              color: isDark ? AppColors.muted : AppColors.grey,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildLoginSection(bool isDark) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        Text(
+          'Sudah punya akun?',
+          style: TextStyle(color: isDark ? AppColors.muted : AppColors.grey),
+        ),
+        CustomButton(
+          text: 'Masuk',
+          variant: CustomButtonVariant.ghost,
+          foregroundColor: isDark ? AppColors.white : AppColors.primary,
+          isExpanded: false,
+          onPressed: () => context.push(AppRoutes.login),
+        ),
+      ],
     );
   }
 }

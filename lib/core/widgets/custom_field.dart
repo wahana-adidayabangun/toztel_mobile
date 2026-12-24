@@ -1,5 +1,4 @@
-import 'package:flutter/material.dart';
-
+import '../exports/core.dart';
 import '../theme/app_colors.dart';
 
 enum CustomFieldVariant { filled, outline, underline }
@@ -13,6 +12,9 @@ class CustomField extends StatefulWidget {
   final FocusNode? focusNode;
   final TextInputType? keyboardType;
   final bool obscureText;
+
+  /// Diisi kalau show/hide password dikontrol dari luar.
+  final bool? obscured;
   final bool readOnly;
   final bool enabled;
   final bool autofocus;
@@ -44,6 +46,7 @@ class CustomField extends StatefulWidget {
     this.focusNode,
     this.keyboardType,
     this.obscureText = false,
+    this.obscured,
     this.readOnly = false,
     this.enabled = true,
     this.autofocus = false,
@@ -98,14 +101,16 @@ class _CustomFieldState extends State<CustomField> {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final effectiveFillColor = widget.fillColor ??
+    final effectiveFillColor =
+        widget.fillColor ??
         (widget.variant == CustomFieldVariant.filled
             ? (isDark ? AppColors.cardDark : AppColors.surface)
             : Colors.transparent);
-    final effectiveBorderColor = widget.borderColor ??
+    final effectiveBorderColor =
+        widget.borderColor ??
         (isDark ? AppColors.muted.withValues(alpha: 0.3) : AppColors.divider);
-    final effectiveFocusedBorderColor = widget.focusedBorderColor ??
-        AppColors.primary;
+    final effectiveFocusedBorderColor =
+        widget.focusedBorderColor ?? AppColors.primary;
 
     final textStyle = TextStyle(
       fontSize: widget.dense ? 13 : 14,
@@ -182,7 +187,7 @@ class _CustomFieldState extends State<CustomField> {
       controller: widget.controller,
       focusNode: widget.focusNode ?? _internalFocusNode,
       keyboardType: widget.keyboardType,
-      obscureText: _obscure,
+      obscureText: widget.obscured ?? _obscure,
       readOnly: widget.readOnly,
       enabled: widget.enabled,
       autofocus: widget.autofocus,
@@ -226,7 +231,7 @@ class _CustomFieldState extends State<CustomField> {
   }
 
   Widget? _buildSuffixIcon(bool isDark) {
-    if (widget.obscureText) {
+    if (widget.obscureText && widget.obscured == null) {
       return IconButton(
         onPressed: _toggleObscure,
         icon: Icon(

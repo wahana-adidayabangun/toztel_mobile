@@ -164,7 +164,7 @@ class CustomButton extends StatelessWidget {
         );
       case CustomButtonVariant.success:
         return const _ButtonColors(
-          background: AppColors.bgHomeColor,
+          background: AppColors.success,
           foreground: Colors.white,
         );
       case CustomButtonVariant.secondary:

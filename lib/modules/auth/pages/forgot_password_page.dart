@@ -1,4 +1,7 @@
 import '../../../core/exports/core.dart';
+import '../../../core/theme/app_colors.dart';
+import '../../../core/widgets/custom_button.dart';
+import '../../../core/widgets/custom_field.dart';
 import '../controllers/auth_controller.dart';
 
 class ForgotPasswordPage extends ConsumerStatefulWidget {
@@ -51,6 +54,8 @@ class _ForgotPasswordPageState extends ConsumerState<ForgotPasswordPage> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Scaffold(
       appBar: AppBar(
         leading: IconButton(
@@ -59,75 +64,141 @@ class _ForgotPasswordPageState extends ConsumerState<ForgotPasswordPage> {
         ),
         title: const Text(
           'Lupa Password',
-          style: TextStyle(fontWeight: FontWeight.bold),
+          style: TextStyle(fontWeight: FontWeight.bold, color: Colors.white),
         ),
+        centerTitle: true,
         elevation: 0,
-        backgroundColor: Colors.transparent,
-        foregroundColor: Colors.black,
+        scrolledUnderElevation: 0,
+        backgroundColor: AppColors.primary,
+        foregroundColor: Colors.white,
       ),
       body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Form(
-            key: _formKey,
-            child: ListView(
-              children: [
-                const SizedBox(height: 48),
-                Text(
-                  'Lupa Password',
-                  style: Theme.of(context).textTheme.headlineMedium
-                      ?.copyWith(fontWeight: FontWeight.bold),
+        top: false,
+        child: SingleChildScrollView(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _buildHeader(),
+              Transform.translate(
+                offset: const Offset(0, -32),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  child: _buildFormCard(isDark),
                 ),
-                const SizedBox(height: 8),
-                Text(
-                  'Masukkan email atau nomor telepon Anda untuk menerima password baru.',
-                  style: Theme.of(context).textTheme.bodyMedium
-                      ?.copyWith(color: Colors.grey[600]),
-                ),
-                const SizedBox(height: 32),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 
-                TextFormField(
-                  controller: _emailController,
-                  keyboardType: TextInputType.emailAddress,
-                  decoration: const InputDecoration(
-                    labelText: 'No Whatsapp / Email',
-                    prefixIcon: Icon(Icons.email_outlined),
-                    border: OutlineInputBorder(),
-                  ),
-                  validator: (value) {
-                    if (value == null || value.trim().isEmpty) {
-                      return 'Email atau nomor telepon wajib diisi';
-                    }
-                    final trimmed = value.trim();
-                    if (trimmed.contains('@')) return null;
-                    final digits = trimmed.replaceAll(RegExp(r'[\D]'), '');
-                    if (digits.length >= 8 && digits.length <= 15) {
-                      return null;
-                    }
-                    return 'Masukkan email atau nomor telepon yang valid';
-                  },
-                ),
-                const SizedBox(height: 24),
-
-                FilledButton(
-                  onPressed: _isLoading ? null : _handleForgotPassword,
-                  style: FilledButton.styleFrom(
-                    padding: const EdgeInsets.symmetric(vertical: 16),
-                  ),
-                  child: _isLoading
-                      ? const SizedBox(
-                          height: 20,
-                          width: 20,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2,
-                            color: Colors.white,
-                          ),
-                        )
-                      : const Text('Kirim Password Baru'),
-                ),
-              ],
+  Widget _buildHeader() {
+    return Container(
+      padding: const EdgeInsets.fromLTRB(28, 12, 28, 64),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            AppColors.primary,
+            Color.lerp(AppColors.primary, Colors.black, 0.25)!,
+          ],
+        ),
+        borderRadius: const BorderRadius.vertical(bottom: Radius.circular(36)),
+      ),
+      child: Column(
+        children: [
+          Container(
+            width: 76,
+            height: 76,
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.15),
+              borderRadius: BorderRadius.circular(24),
+              border: Border.all(color: Colors.white.withValues(alpha: 0.3)),
+            ),
+            child: const Icon(
+              Icons.lock_reset_rounded,
+              size: 40,
+              color: Colors.white,
             ),
           ),
+          const SizedBox(height: 20),
+          const Text(
+            'Lupa Password',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: 26,
+              fontWeight: FontWeight.w800,
+              color: Colors.white,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            'Masukkan email atau nomor telepon Anda untuk menerima password baru.',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: 14,
+              height: 1.5,
+              color: Colors.white.withValues(alpha: 0.85),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildFormCard(bool isDark) {
+    final iconColor = isDark ? AppColors.muted : AppColors.grey;
+
+    return Container(
+      padding: const EdgeInsets.fromLTRB(20, 24, 20, 20),
+      decoration: BoxDecoration(
+        color: isDark ? AppColors.cardDark : Colors.white,
+        borderRadius: BorderRadius.circular(24),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: isDark ? 0.35 : 0.08),
+            blurRadius: 28,
+            offset: const Offset(0, 12),
+          ),
+        ],
+      ),
+      child: Form(
+        key: _formKey,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            CustomField(
+              variant: CustomFieldVariant.filled,
+              controller: _emailController,
+              keyboardType: TextInputType.emailAddress,
+              label: 'No Whatsapp / Email',
+              prefixIcon: Icon(Icons.email_outlined, color: iconColor),
+              validator: (value) {
+                if (value == null || value.trim().isEmpty) {
+                  return 'Email atau nomor telepon wajib diisi';
+                }
+                final trimmed = value.trim();
+                if (trimmed.contains('@')) return null;
+                final digits = trimmed.replaceAll(RegExp(r'[\D]'), '');
+                if (digits.length >= 8 && digits.length <= 15) {
+                  return null;
+                }
+                return 'Masukkan email atau nomor telepon yang valid';
+              },
+            ),
+            const SizedBox(height: 20),
+            CustomButton(
+              text: 'Kirim Password Baru',
+              variant: CustomButtonVariant.primary,
+              suffixIcon: Icons.send_rounded,
+              height: 52,
+              borderRadius: 14,
+              isLoading: _isLoading,
+              onPressed: _handleForgotPassword,
+            ),
+          ],
         ),
       ),
     );

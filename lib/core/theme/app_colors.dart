@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import '../exports/core.dart';
 
 /// Semua warna app didefinisikan di sini. Kalau nanti mau ganti
 /// brand color, cukup ubah di satu tempat ini — tidak perlu cari
@@ -20,7 +20,7 @@ class AppColors {
   static const textLight = Color.fromARGB(255, 255, 255, 255);
 
   // Brand
-  static const primary = Color(0xFF1565C0);
+  static const primary = Color.fromARGB(255, 24, 191, 197);
   static const warning = Color.fromARGB(255, 255, 111, 14);
   static const success = Color(0xFF1FAA6D);
   static const danger = Color.fromARGB(255, 255, 0, 0);

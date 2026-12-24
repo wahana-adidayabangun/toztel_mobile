@@ -21,7 +21,7 @@ class MainNavigation extends ConsumerStatefulWidget {
       selectedIcon: MingCuteIcons.mgc_home_3_fill,
     ),
     _NavTab(
-      path: AppRoutes.orders,
+      path: AppRoutes.booking,
       label: 'Booking',
       icon: MingCuteIcons.mgc_bill_line,
       selectedIcon: MingCuteIcons.mgc_bill_fill,
