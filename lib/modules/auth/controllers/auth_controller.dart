@@ -124,6 +124,18 @@ class AuthController extends AsyncNotifier<AuthResponse?> {
             e.response?.data as Map<String, dynamic>? ?? <String, dynamic>{};
         final message =
             responseData['message']?.toString() ?? 'Login gagal, coba lagi';
+
+        // Akun belum diverifikasi (403): API mengirim `verification_required`
+        // + email user. Simpan sebagai pending OTP contact agar halaman verify
+        // dapat memanggil /verify-otp & /resend-otp tanpa perlu login.
+        if (responseData['verification_required'] == true) {
+          final respEmail = responseData['email']?.toString();
+          if (respEmail != null && respEmail.isNotEmpty) {
+            await ref
+                .read(secureStorageProvider)
+                .savePendingOtpContact(email: respEmail);
+          }
+        }
         throw Exception(message);
       }
     });
@@ -215,14 +227,30 @@ class AuthController extends AsyncNotifier<AuthResponse?> {
     }
   }
 
-  Future<bool> verifyOtp(String otp) async {
+  Future<bool> verifyOtp(String otp, {String? email}) async {
     // Simpan state sebelumnya (berisi access_token dari register/login) agar
     // tidak hilang ketika response /verify-otp tidak mengembalikan token baru.
     final previousData = state.value;
     state = const AsyncLoading();
     try {
       final dio = ref.read(dioProvider);
-      final response = await dio.post('/verify-otp', data: {'otp': otp});
+
+      // API /verify-otp membutuhkan email + otp. Email bisa berasal dari
+      // query param /verify?email=..., dari pending OTP contact (disimpan
+      // saat register / login unverifikasi), atau dikirim dari halaman login.
+      final effectiveEmail =
+          (email != null && email.isNotEmpty) || email == ''
+              ? email
+              : await ref.read(secureStorageProvider).getPendingOtpEmail();
+
+      final response = await dio.post(
+        '/verify-otp',
+        data: {
+          'otp': otp,
+          if (effectiveEmail != null && effectiveEmail.isNotEmpty)
+            'email': effectiveEmail,
+        },
+      );
 
       final responseData =
           response.data as Map<String, dynamic>? ?? <String, dynamic>{};
@@ -244,13 +272,27 @@ class AuthController extends AsyncNotifier<AuthResponse?> {
         throw Exception(message);
       }
 
+      // Response /verify-otp mengembalikan token baru (access_token, refresh_token)
+      // beserta data user lengkap. Simpan token tersebut dan set status login.
+      final newAuthData = AuthResponse.fromJson(responseData);
+      if (newAuthData.accessToken.isNotEmpty) {
+        await ref.read(secureStorageProvider).saveTokens(
+              newAuthData.accessToken,
+              newAuthData.refreshToken,
+              newAuthData.expiresIn,
+            );
+        await ref.read(secureStorageProvider).clearPendingOtpContact();
+        ref.read(authProvider.notifier).login(newAuthData.accessToken, isVerified: 1);
+        state = AsyncData(newAuthData);
+        return true;
+      }
+
+      // Fallback: gunakan token sebelumnya (register flow disimpan di storage).
       final token = previousData?.accessToken;
-      if (token != null) {
+      if (token != null && token.isNotEmpty) {
         await ref.read(secureStorageProvider).clearPendingOtpContact();
         ref.read(authProvider.notifier).login(token, isVerified: 1);
       }
-
-      // print('DEBUG: [VERIFY_OTP] Berhasil diverifikasi.');
       state = AsyncData(previousData);
       return true;
     } catch (e) {
@@ -266,6 +308,7 @@ class AuthController extends AsyncNotifier<AuthResponse?> {
     required String phone,
     required String password,
     required String passwordConfirmation,
+    required String terms,
   }) async {
     // print('=== REGISTER DIPANGGIL ===');
     state = const AsyncLoading();
@@ -282,6 +325,7 @@ class AuthController extends AsyncNotifier<AuthResponse?> {
           'phone': phone,
           'password': password,
           'password_confirmation': passwordConfirmation,
+          'terms': terms,
         },
       );
 

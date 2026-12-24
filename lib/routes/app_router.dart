@@ -18,6 +18,7 @@ import '../modules/home/pages/home_page.dart';
 
 import '../modules/notification/pages/notification_page.dart';
 
+import '../modules/promo/pages/promo_page.dart';
 import '../modules/results/pages/result_page.dart';
 import '../modules/results/models/result_model.dart';
 
@@ -180,10 +181,19 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       }
 
       // Verify page hanya boleh diakses jika sedang login (meski belum verifikasi).
-      // Jika tidak login dan sedang di verify page, lempar ke login.
+      // Jika tidak login dan sedang di verify page TANPA email query param → lempar ke login.
+      // Izinkan jika ada email (misal: datang dari login unverified).
       if (!isLoggedIn && location == AppRoutes.verify) {
-        debugPrint('REDIRECT: to /login (tidak login, mengakses /verify)');
-        return AppRoutes.login;
+        final email = state.uri.queryParameters['email'];
+        if (email == null || email.isEmpty) {
+          debugPrint(
+            'REDIRECT: to /login (tidak login, mengakses /verify tanpa email)',
+          );
+          return AppRoutes.login;
+        }
+        debugPrint(
+          'REDIRECT: keep /verify (dari login unverifikasi, email: $email)',
+        );
       }
 
       // 1. Guest yang mengakses halaman butuh login -> paksa ke /login.
@@ -377,6 +387,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             path: AppRoutes.home,
             name: 'home',
             builder: (context, state) => const HomePage(),
+          ),
+          GoRoute(
+            path: AppRoutes.promo,
+            name: 'promo',
+            builder: (context, state) => const PromoPage(),
           ),
 
           GoRoute(

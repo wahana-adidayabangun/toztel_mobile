@@ -102,16 +102,27 @@ class _VerifyPageState extends ConsumerState<VerifyPage> {
     setState(() => _isLoading = true);
 
     try {
-      await ref.read(authControllerProvider.notifier).verifyOtp(_otpCode);
-
-      if (!mounted) return;
-
       final extra = GoRouterState.of(context).extra as Map<String, dynamic>?;
       final identifier =
           (extra?['email']?.toString() ??
                   GoRouterState.of(context).uri.queryParameters['email'])
               ?.trim();
       final password = extra?['password']?.toString();
+
+      // Email untuk API /verify-otp: utamakan pending OTP contact dari storage
+      // (disimpan saat register / login unverifikasi), fallback ke query param.
+      final storage = ref.read(secureStorageProvider);
+      final pendingEmail = await storage.getPendingOtpEmail();
+      final verifyEmail =
+          (pendingEmail != null && pendingEmail.isNotEmpty)
+              ? pendingEmail
+              : identifier;
+
+      await ref
+          .read(authControllerProvider.notifier)
+          .verifyOtp(_otpCode, email: verifyEmail);
+
+      if (!mounted) return;
 
       if (identifier != null &&
           identifier.isNotEmpty &&
@@ -238,9 +249,9 @@ class _VerifyPageState extends ConsumerState<VerifyPage> {
 
     return Scaffold(
       appBar: AppBar(
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back),
-          onPressed: () => context.pop(),
+        title: const Text(
+          'Verify Otp',
+          style: TextStyle(fontWeight: FontWeight.w700),
         ),
       ),
       body: SafeArea(

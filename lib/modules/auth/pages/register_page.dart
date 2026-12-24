@@ -21,6 +21,7 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
 
   bool _isLoading = false;
   bool _obscurePassword = true;
+  bool _isTermsChecked = false;
 
   // API field name -> form field key. Backend menggunakan key:
   //   - email
@@ -62,6 +63,13 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
 
     if (!_formKey.currentState!.validate()) return;
 
+    if (!_isTermsChecked) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Anda harus menyetujui Syarat & Ketentuan')),
+      );
+      return;
+    }
+
     setState(() => _isLoading = true);
 
     try {
@@ -73,19 +81,16 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
             phone: _phoneController.text.trim(),
             password: _passwordController.text,
             passwordConfirmation: _confirmPasswordController.text,
+            terms: _isTermsChecked ? '1' : '0',
           );
 
       final authState = ref.read(authControllerProvider);
-      authState.whenOrNull(
-        data: (_) {
-          if (!mounted) return;
-          final authData = ref.read(authControllerProvider).asData?.value;
-          final isVerified = authData?.isVerified ?? 0;
-          final auth = ref.read(authProvider);
-          // print(
-          //   'DEBUG: [REGISTER_PAGE] isLoggedIn=${auth.isLoggedIn}, isVerified=$isVerified',
-          // );
-          if (!mounted) return;
+          authState.whenOrNull(
+            data: (_) {
+              if (!mounted) return;
+              final authData = ref.read(authControllerProvider).asData?.value;
+              final isVerified = authData?.isVerified ?? 0;
+              if (!mounted) return;
           if (isVerified == 0) {
             // print('DEBUG: [REGISTER_PAGE] Navigating to /verify');
             context.go(
@@ -251,6 +256,41 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
                     }
                     return null;
                   },
+                ),
+                const SizedBox(height: 24),
+
+                Row(
+                  children: [
+                    Checkbox(
+                      value: _isTermsChecked,
+                      onChanged: (val) => setState(() => _isTermsChecked = val ?? false),
+                    ),
+                    Expanded(
+                      child: Text.rich(
+                        TextSpan(
+                          text: 'Saya menyetujui ',
+                          children: [
+                            TextSpan(
+                              text: 'Syarat & Ketentuan ',
+                              style: const TextStyle(
+                                fontWeight: FontWeight.bold,
+                                decoration: TextDecoration.underline,
+                              ),
+                            ),
+                            const TextSpan(text: 'serta '),
+                            TextSpan(
+                              text: 'Kebijakan Privasi ',
+                              style: const TextStyle(
+                                fontWeight: FontWeight.bold,
+                                decoration: TextDecoration.underline,
+                              ),
+                            ),
+                            const TextSpan(text: 'yang berlaku.'),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
                 const SizedBox(height: 24),
 

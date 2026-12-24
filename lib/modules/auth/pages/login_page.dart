@@ -76,6 +76,16 @@ class _LoginPageState extends ConsumerState<LoginPage> {
           final message = raw.contains('DioException')
               ? 'Terjadi kesalahan jaringan, coba lagi'
               : raw;
+          if (message.contains('belum verifikasi') ||
+              message.contains('unverified') ||
+              message.contains('verifikasi')) {
+            final email = _emailController.text.trim();
+            context.go(
+              '${AppRoutes.verify}?email=$email',
+              extra: {'email': email, 'password': _passwordController.text},
+            );
+            return;
+          }
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text(message),
@@ -85,10 +95,9 @@ class _LoginPageState extends ConsumerState<LoginPage> {
             ),
           );
         },
-        data: (_) {
+        data: (authData) {
           dev.log('✅ Login success, invalidating profile...');
           ref.invalidate(profileControllerProvider);
-          final authData = ref.read(authControllerProvider).asData?.value;
           final pendingExtra = ref.read(pendingNavigationExtraProvider);
           final target = widget.redirectTo;
           dev.log('🎯 Redirect target: $target, pendingExtra: $pendingExtra');
@@ -125,6 +134,16 @@ class _LoginPageState extends ConsumerState<LoginPage> {
       final message = raw.contains('DioException')
           ? 'Terjadi kesalahan jaringan, coba lagi'
           : raw;
+      if (message.contains('belum verifikasi') ||
+          message.contains('unverified') ||
+          message.contains('verifikasi')) {
+        final email = _emailController.text.trim();
+        context.go(
+          '${AppRoutes.verify}?email=$email',
+          extra: {'email': email, 'password': _passwordController.text},
+        );
+        return;
+      }
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(message),
