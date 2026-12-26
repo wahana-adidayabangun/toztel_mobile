@@ -16,10 +16,17 @@ class MyBookingDetailPage extends StatelessWidget {
     return Scaffold(
       backgroundColor: isDark ? AppColors.dark : AppColors.background,
       appBar: AppBar(
-        backgroundColor: isDark ? AppColors.dark : AppColors.background,
-        foregroundColor: textColor,
+        backgroundColor: isDark ? AppColors.dark : AppColors.primary,
+        foregroundColor: AppColors.white,
         elevation: 0,
-        title: const Text('Detail Pemesanan'),
+        title: const Text(
+          'Detail Pemesanan',
+          style: TextStyle(
+            fontSize: 18,
+            fontWeight: FontWeight.w700,
+            color: AppColors.white,
+          ),
+        ),
         centerTitle: false,
       ),
       body: SafeArea(

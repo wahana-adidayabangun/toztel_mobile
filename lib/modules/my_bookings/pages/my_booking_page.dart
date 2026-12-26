@@ -65,7 +65,11 @@ class _MyBookingPageState extends ConsumerState<MyBookingPage> {
         elevation: 0,
         title: const Text(
           'My Bookings',
-          style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+          style: TextStyle(
+            fontSize: 18,
+            fontWeight: FontWeight.w700,
+            color: AppColors.white,
+          ),
         ),
         centerTitle: false,
         leading: Navigator.canPop(context)

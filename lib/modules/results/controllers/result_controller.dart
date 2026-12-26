@@ -98,3 +98,80 @@ class ResultController extends AsyncNotifier<ResultSearchResponse?> {
     }
   }
 }
+
+// ==========================================================
+// PROVIDER — detail properti untuk GET /search/{id}.
+// Kunci family adalah (branchId, ResultSearchParams) agar hasil
+// detail ikut ter-filter berdasarkan tanggal/ tamu/ kamar.
+// ==========================================================
+typedef ResultDetailKey = ({int branchId, ResultSearchParams params});
+
+final resultDetailControllerProvider =
+    AsyncNotifierProvider.family<
+      ResultDetailController,
+      ResultDetailResponse?,
+      ResultDetailKey
+    >(ResultDetailController.new);
+
+class ResultDetailController extends AsyncNotifier<ResultDetailResponse?> {
+  ResultDetailController(this.key);
+
+  final ResultDetailKey key;
+  CancelToken? _detailCancelToken;
+
+  @override
+  FutureOr<ResultDetailResponse?> build() async {
+    ref.keepAlive();
+
+    ref.onDispose(() {
+      _detailCancelToken?.cancel('Detail provider disposed');
+      _detailCancelToken = null;
+    });
+
+    return _fetchDetail(key.branchId, key.params);
+  }
+
+  Future<ResultDetailResponse> _fetchDetail(
+    int id,
+    ResultSearchParams params,
+  ) async {
+    _detailCancelToken?.cancel('New detail requested');
+    final token = CancelToken();
+    _detailCancelToken = token;
+
+    final dio = ref.read(publicProvider);
+
+    final query = <String, dynamic>{
+      'adults': params.adults,
+      'children': params.children,
+      'rooms': params.rooms,
+    };
+    if (params.checkIn.isNotEmpty) query['check_in'] = params.checkIn;
+    if (params.checkOut.isNotEmpty) query['check_out'] = params.checkOut;
+    if (params.location.isNotEmpty) query['location'] = params.location;
+
+    final response = await dio.get(
+      '/search/$id',
+      queryParameters: query,
+      cancelToken: token,
+    );
+
+    final responseData =
+        response.data as Map<String, dynamic>? ?? <String, dynamic>{};
+
+    return ResultDetailResponse.fromJson(responseData);
+  }
+
+  /// Muat ulang detail properti (dipakai tombol retry).
+  Future<void> refresh() async {
+    final current = state.value;
+    try {
+      final result = await _fetchDetail(key.branchId, key.params);
+      state = AsyncData(result);
+    } catch (e, stackTrace) {
+      if (current == null) {
+        state = AsyncError<ResultDetailResponse?>(e, stackTrace);
+      }
+    }
+  }
+}

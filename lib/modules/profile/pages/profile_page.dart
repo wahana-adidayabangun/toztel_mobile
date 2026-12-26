@@ -65,7 +65,7 @@ class ProfilePage extends ConsumerWidget {
           _MenuItem(
             icon: Icons.receipt_long_rounded,
             label: 'Pesanan Saya',
-            onTap: () => context.push(AppRoutes.orders),
+            onTap: () => context.push(AppRoutes.myBookings),
           ),
           _MenuItem(
             icon: Icons.lock_outline_rounded,

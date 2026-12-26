@@ -4,9 +4,15 @@ import '../models/result_model.dart';
 
 class PropertyCardWidget extends StatelessWidget {
   final ResultItem item;
+  final ResultSearchParams searchParams;
   final VoidCallback? onTap;
 
-  const PropertyCardWidget({super.key, required this.item, this.onTap});
+  const PropertyCardWidget({
+    super.key,
+    required this.item,
+    required this.searchParams,
+    this.onTap,
+  });
 
   @override
   Widget build(BuildContext context) {

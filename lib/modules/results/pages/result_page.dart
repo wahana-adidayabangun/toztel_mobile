@@ -1,6 +1,7 @@
 import '../../../core/exports/core.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/custom_button.dart';
+import '../../../routes/app_router.dart';
 
 import '../controllers/result_controller.dart';
 import '../models/result_model.dart';
@@ -168,7 +169,17 @@ class _ResultPageState extends ConsumerState<ResultPage> {
             );
           }
           final item = data.results[index];
-          return PropertyCardWidget(item: item);
+          final path = AppRoutes.resultDetail.replaceFirst(
+            ':id',
+            item.id.toString(),
+          );
+          final detailUrl =
+              '$path?check_in=${widget.params.checkIn}&check_out=${widget.params.checkOut}&adults=${widget.params.adults}&children=${widget.params.children}&rooms=${widget.params.rooms}';
+          return PropertyCardWidget(
+            item: item,
+            searchParams: widget.params,
+            onTap: () => context.push(detailUrl),
+          );
         },
       ),
     );

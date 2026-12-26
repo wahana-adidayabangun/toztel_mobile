@@ -21,6 +21,7 @@ import '../modules/notification/pages/notification_page.dart';
 
 import '../modules/promo/pages/promo_page.dart';
 import '../modules/results/pages/result_page.dart';
+import '../modules/results/pages/result_detail_page.dart';
 import '../modules/results/models/result_model.dart';
 
 import '../modules/payment/pages/select_payment.dart';
@@ -52,6 +53,7 @@ class AppRoutes {
   static const home = '/home';
   static const notification = '/notification';
   static const results = '/results';
+  static const resultDetail = '/search/:id';
   static const products = '/products';
   static const categories = '/categories';
   static const categoryDetail = '/categories/detail/:id';
@@ -61,6 +63,7 @@ class AppRoutes {
   static const cart = '/cart';
   static const booking = '/booking';
   static const bookingDetail = '/booking/detail/:id';
+  static const myBookings = '/my-bookings';
   static const bookingInvoice = '/booking/invoice';
   static const profile = '/profile';
   static const checkout = '/checkout';
@@ -278,6 +281,34 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           }
           return ResultPage(params: params);
         },
+      ),
+      GoRoute(
+        path: AppRoutes.resultDetail,
+        name: 'resultDetail',
+        builder: (context, state) {
+          final branchId = int.tryParse(state.pathParameters['id'] ?? '');
+          if (branchId == null) {
+            return const Scaffold(
+              body: Center(child: Text('Parameter detail tidak lengkap')),
+            );
+          }
+          final query = state.uri.queryParameters;
+          final params = ResultSearchParams(
+            location: query['location'] ?? '',
+            checkIn: query['check_in'] ?? '',
+            checkOut: query['check_out'] ?? '',
+            adults: int.tryParse(query['adults'] ?? '1') ?? 1,
+            children: int.tryParse(query['children'] ?? '0') ?? 0,
+            rooms: int.tryParse(query['rooms'] ?? '1') ?? 1,
+          );
+          return ResultDetailPage(branchId: branchId, searchParams: params);
+        },
+      ),
+
+      GoRoute(
+        path: AppRoutes.myBookings,
+        name: 'myBookings',
+        builder: (context, state) => const MyBookingPage(),
       ),
 
       GoRoute(

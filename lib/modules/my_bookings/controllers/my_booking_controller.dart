@@ -55,8 +55,6 @@ class MyBookingController extends AsyncNotifier<MyBookingResponse?> {
     if (current == null || !current.pagination.hasNext) return;
 
     _loadingMore = true;
-    state = const AsyncLoading<MyBookingResponse?>().copyWithPrevious(state);
-
     try {
       final next = await _fetch(page: current.pagination.currentPage + 1);
       final merged = MyBookingResponse(
@@ -66,10 +64,9 @@ class MyBookingController extends AsyncNotifier<MyBookingResponse?> {
       state = AsyncData(merged);
     } catch (error, stackTrace) {
       if (error is _StaleRequestException) return;
-      state = AsyncError<MyBookingResponse?>(
-        error,
-        stackTrace,
-      ).copyWithPrevious(state);
+      if (current.data.isEmpty) {
+        state = AsyncError<MyBookingResponse?>(error, stackTrace);
+      }
     } finally {
       _loadingMore = false;
     }
@@ -77,17 +74,15 @@ class MyBookingController extends AsyncNotifier<MyBookingResponse?> {
 
   Future<void> refresh() async {
     _loadingMore = false;
-    state = const AsyncLoading<MyBookingResponse?>().copyWithPrevious(state);
-
+    final current = state.value;
     try {
       final result = await _fetch(page: 1);
       state = AsyncData(result);
     } catch (error, stackTrace) {
       if (error is _StaleRequestException) return;
-      state = AsyncError<MyBookingResponse?>(
-        error,
-        stackTrace,
-      ).copyWithPrevious(state);
+      if (current == null || current.data.isEmpty) {
+        state = AsyncError<MyBookingResponse?>(error, stackTrace);
+      }
     }
   }
 }
